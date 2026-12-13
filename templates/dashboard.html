@@ -1,30 +1,59 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>User Dashboard</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store Catalog - RecSystem</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
     <div class="overlay">
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4 py-3 sticky-top">
-            <a class="navbar-brand fw-bold fs-3" href="/">RecSystem<span class="text-primary">.</span></a>
-            <div class="ms-auto"><a href="/logout" class="btn btn-danger px-4 fw-bold">Logout</a></div>
+        <nav class="navbar navbar-expand-lg navbar-dark px-4 py-3 sticky-top">
+            <div class="container-fluid px-lg-5">
+                <a class="navbar-brand fw-bold fs-3" href="/">
+                    RecSystem<span class="text-primary">.</span>
+                </a>
+                <div class="ms-auto d-flex align-items-center gap-3">
+                    <div class="user-profile-badge">
+                        <i class="bi bi-person-check-fill"></i>
+                        <span>{{ session.get('user_name', 'Madhurima') }}</span>
+                    </div>
+                    <a href="/logout" class="btn-logout-custom">
+                        <i class="bi bi-power"></i> Logout
+                    </a>
+                </div>
+            </div>
         </nav>
 
-        <div class="container pb-5">
-            <h1 class="dashboard-title">Explore Our Collection</h1>
+        <div class="container py-5">
+            <h1 class="dashboard-title">Explore Smart Collection</h1>
 
-            <form method="GET" action="/dashboard" class="mb-5">
-                <div class="row">
-                    <div class="col-md-10">
-                        <input type="text" name="search" class="form-control py-3 rounded-4 shadow-none" placeholder="Search products...">
+            <div class="search-hub-wrapper">
+                <div class="row g-3 align-items-center">
+                    <div class="col-lg-6">
+                        <form method="GET" action="/dashboard">
+                            <div class="search-input-group">
+                                <i class="bi bi-search text-secondary ps-3 fs-5"></i>
+                                <input type="text" name="search" placeholder="Search by name, specs or brand..." value="{{ request.args.get('search', '') }}">
+                                <button class="btn-search-main">Search</button>
+                            </div>
+                        </form>
                     </div>
-                    <div class="col-md-2">
-                        <button class="btn btn-primary w-100 py-3 rounded-4 fw-bold">Search</button>
+                    <div class="col-lg-6">
+                        <form method="POST" action="/visual_search" enctype="multipart/form-data">
+                            <div class="visual-upload-box">
+                                <i class="bi bi-image text-secondary me-2 fs-5"></i>
+                                <input type="file" name="image_file" accept="image/*" required class="flex-grow-1">
+                                <button class="btn-visual-submit">
+                                    <i class="bi bi-camera"></i> Visual Query
+                                </button>
+                            </div>
+                        </form>
                     </div>
                 </div>
-            </form>
+            </div>
 
             <div class="filter-pills">
                 <a href="/dashboard" class="pill-btn {{ 'active' if not request.args.get('category') }}">All Products</a>
@@ -36,26 +65,71 @@
                 {% endfor %}
             </div>
 
-            <div class="row g-4">
-                {% for p in products %}
-                <div class="col-md-3">
+            {% if personal_recommendations %}
+            <div class="d-flex align-items-center gap-2 mb-4 mt-2">
+                <div class="p-2 rounded-3" style="background: rgba(79, 70, 229, 0.2); color: #818cf8;">
+                    <i class="bi bi-stars fs-4"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold text-white mb-0">Recommended For You</h3>
+                    <small class="text-secondary">Computed via Collaborative SVD Matrix Factorization</small>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-5">
+                {% for p in personal_recommendations %}
+                <div class="col-lg-3 col-md-4 col-sm-6">
                     <div class="card product-card text-center">
-                        <img src="{{ url_for('static', filename='product_images/' + p.image) }}">
+                        <img src="{{ url_for('static', filename='product_images/' + p.image) }}" alt="{{ p.name }}">
                         <div class="card-body">
-                            <p class="text-muted small mb-1">{{ p.category }}</p>
-                            <h5 class="fw-bold mb-4">{{ p.name }}</h5>
+                            <span class="badge bg-primary bg-opacity-20 text-primary-emphasis border border-primary border-opacity-25 px-2 py-1 rounded-pill mb-2 align-self-center small">
+                                {{ p.category }}
+                            </span>
+                            <h5>{{ p.name }}</h5>
                             <form action="/recommend" method="POST">
                                 <input type="hidden" name="product" value="{{ p.id }}">
-                                <button class="find-related-btn">Find Related</button>
+                                <button class="find-related-btn">
+                                    <i class="bi bi-diagram-3"></i> Find Related
+                                </button>
                             </form>
                         </div>
                     </div>
                 </div>
                 {% endfor %}
             </div>
+            <hr class="border-secondary my-5">
+            {% endif %}
 
-            <h2 class="text-white mt-5 mb-4">Trending Products 🔥</h2>
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h3 class="fw-bold text-white mb-0">Product Catalog</h3>
+                    <small class="text-secondary">Showing {{ products|length }} items</small>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                {% for p in products %}
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="card product-card text-center">
+                        <img src="{{ url_for('static', filename='product_images/' + p.image) }}" alt="{{ p.name }}">
+                        <div class="card-body">
+                            <span class="badge bg-secondary bg-opacity-25 text-light px-2 py-1 rounded-pill mb-2 align-self-center small">
+                                {{ p.category }}
+                            </span>
+                            <h5>{{ p.name }}</h5>
+                            <form action="/recommend" method="POST">
+                                <input type="hidden" name="product" value="{{ p.id }}">
+                                <button class="find-related-btn">
+                                    <i class="bi bi-diagram-3"></i> Find Related
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
         </div>
     </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

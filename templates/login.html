@@ -1,28 +1,198 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Login</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - RecSystem</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+        
+        * {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: 
+                radial-gradient(circle at 50% 25%, rgba(79, 70, 229, 0.28) 0%, transparent 55%),
+                radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.18) 0%, transparent 45%),
+                #070913;
+            color: #f8fafc;
+            padding: 1.5rem;
+        }
+
+        .login-card-pro {
+            width: 100%;
+            max-width: 450px;
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(28px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 28px;
+            padding: 3.5rem 2.8rem;
+            box-shadow: 0 35px 70px -15px rgba(0, 0, 0, 0.8),
+                        0 0 35px rgba(79, 70, 229, 0.15);
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .login-card-pro::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #4f46e5, #06b6d4, #8b5cf6);
+        }
+
+        .login-brand {
+            font-size: 2.2rem;
+            font-weight: 900;
+            letter-spacing: -0.035em;
+            color: #ffffff;
+            margin-bottom: 0.35rem;
+        }
+
+        .login-brand span {
+            background: linear-gradient(135deg, #6366f1, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .input-pro-group {
+            background: #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 0.2rem 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.25s ease;
+            margin-bottom: 1.35rem;
+            position: relative;
+        }
+
+        .input-pro-group:focus-within {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+        }
+
+        .input-pro-group i.input-icon {
+            color: #94a3b8;
+            font-size: 1.15rem;
+        }
+
+        .input-pro-group input {
+            background: transparent !important;
+            border: none !important;
+            color: #ffffff !important;
+            padding: 0.9rem 0;
+            width: 100%;
+            outline: none;
+            font-size: 0.95rem;
+        }
+
+        .input-pro-group input::placeholder {
+            color: #64748b;
+        }
+
+        .password-toggle-btn {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 1.25rem;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s ease;
+        }
+
+        .password-toggle-btn:hover {
+            color: #ffffff;
+        }
+
+        .btn-login-pro {
+            width: 100%;
+            background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 1.05rem;
+            padding: 1rem;
+            border-radius: 14px;
+            border: none;
+            box-shadow: 0 10px 25px -4px rgba(79, 70, 229, 0.55);
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-login-pro:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 32px -4px rgba(79, 70, 229, 0.7);
+            filter: brightness(1.08);
+            color: #ffffff;
+        }
+    </style>
 </head>
-<body class="login-body">
-    <div class="login-card shadow-lg">
-        <h2>Get Started</h2>
+<body>
+    <div class="login-card-pro">
+        <a href="/" class="text-decoration-none">
+            <div class="login-brand">RecSystem<span>.</span></div>
+        </a>
+        <p class="text-secondary small mb-4">Sign in to access personalized recommendations</p>
+        
         <form method="POST">
-            <div class="text-start mb-3">
-                <label><i class="bi bi-person-circle"></i> Username</label>
-                <input type="text" name="username" class="form-control" required>
+            <div class="text-start mb-2">
+                <label class="small text-secondary fw-semibold mb-1">Email or Username</label>
+                <div class="input-pro-group">
+                    <i class="bi bi-envelope-fill input-icon"></i>
+                    <input type="text" name="username" placeholder="user@gmail.com" required>
+                </div>
             </div>
+            
             <div class="text-start mb-4">
-                <label><i class="bi bi-lock-fill"></i> Password</label>
-                <input type="password" name="password" class="form-control" required>
+                <label class="small text-secondary fw-semibold mb-1">Password</label>
+                <div class="input-pro-group">
+                    <i class="bi bi-shield-lock-fill input-icon"></i>
+                    <input type="password" id="passwordInput" name="password" placeholder="••••••••" required>
+                    <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('passwordInput', 'toggleIcon')">
+                        <i class="bi bi-eye-slash-fill" id="toggleIcon"></i>
+                    </button>
+                </div>
             </div>
-            <button type="submit" class="btn btn-login-main">Login</button>
-            <div class="mt-4">
-                <a href="/register" class="text-white small text-decoration-none">New User Register</a>
+            
+            <button type="submit" class="btn-login-pro">
+                <i class="bi bi-arrow-right-circle-fill"></i> Sign In to Account
+            </button>
+            
+            <div class="mt-4 pt-3 border-top border-secondary border-opacity-25">
+                <span class="text-secondary small">Don't have an account? </span>
+                <a href="/register" class="text-primary fw-bold text-decoration-none small">Create New Account</a>
             </div>
         </form>
     </div>
+
+    <script>
+        function togglePasswordVisibility(inputId, iconId) {
+            const passInput = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                icon.className = 'bi bi-eye-fill text-primary';
+            } else {
+                passInput.type = 'password';
+                icon.className = 'bi bi-eye-slash-fill';
+            }
+        }
+    </script>
 </body>
 </html>
